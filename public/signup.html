@@ -215,6 +215,68 @@
     color: #888;
   }
 
+  /* Clickable step tracker */
+  .step-tracker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+    margin: 4px 8px 14px;
+  }
+
+  .step-dot {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 50%;
+    border: 2px solid #e2e4e8;
+    background: #f6f7f8;
+    color: #9aa0a6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background .18s ease, border-color .18s ease, color .18s ease, transform .12s ease, box-shadow .18s ease;
+  }
+
+  .step-dot svg { width: 17px; height: 17px; display: block; }
+
+  .step-dot:hover:not(:disabled) { transform: scale(1.08); }
+  .step-dot:active:not(:disabled) { transform: scale(0.95); }
+
+  .step-dot.done {
+    background: #e7f5e8;
+    border-color: #2e9e33;
+    color: #2e9e33;
+  }
+
+  .step-dot.current {
+    background: #2e9e33;
+    border-color: #2e9e33;
+    color: #fff;
+    box-shadow: 0 0 0 4px rgba(46,158,51,0.16);
+  }
+
+  .step-dot:disabled { cursor: not-allowed; opacity: .75; }
+
+  .step-connector {
+    flex: 1;
+    height: 2px;
+    background: #e2e4e8;
+    border-radius: 2px;
+    transition: background .2s ease;
+  }
+
+  .step-connector.done { background: #2e9e33; }
+
+  @media (max-width: 380px) {
+    .step-dot { width: 28px; height: 28px; min-width: 28px; }
+    .step-dot svg { width: 14px; height: 14px; }
+    .step-tracker { margin: 4px 6px 12px; }
+  }
+
   .progress-track {
     height: 6px;
     background: #eceef0;
