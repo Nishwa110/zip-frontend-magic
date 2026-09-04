@@ -730,10 +730,19 @@
   }
 
   .country-option .flag {
-    font-size: 18px;
-    line-height: 1;
+    width: 24px;
+    height: 18px;
+    object-fit: cover;
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.08);
     flex-shrink: 0;
+    display: inline-block;
   }
+
+  .country-option .flag-placeholder {
+    background: #f0f1f3;
+  }
+
 
   .country-option:hover,
   .country-option.highlighted {
