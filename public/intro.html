@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meet Your AI Manager | Munafah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#0b63d6;
+    --blue-deep:#062a63;
+    --blue-soft:#e6f0ff;
+    --green:#10b981;
+    --green-deep:#047857;
+    --white:#ffffff;
+    --ink:#0a1b33;
+    --muted:#5b6b84;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Manrope',system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 520px at 12% -10%, rgba(11,99,214,.16), transparent 60%),
+      radial-gradient(760px 480px at 92% 108%, rgba(16,185,129,.18), transparent 60%),
+      linear-gradient(180deg,#ffffff 0%,#f5f9ff 60%,#eefaf5 100%);
+    overflow:hidden;
+  }
+
+  /* floating decorative blobs */
+  .blob{position:fixed;border-radius:50%;filter:blur(60px);opacity:.5;pointer-events:none;z-index:0}
+  .blob.b1{width:420px;height:420px;background:rgba(11,99,214,.35);top:-140px;left:-120px;animation:float1 16s ease-in-out infinite}
+  .blob.b2{width:380px;height:380px;background:rgba(16,185,129,.35);bottom:-150px;right:-110px;animation:float2 18s ease-in-out infinite}
+  .blob.b3{width:260px;height:260px;background:rgba(11,99,214,.18);top:45%;right:12%;animation:float1 22s ease-in-out infinite reverse}
+  @keyframes float1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(50px,40px) scale(1.08)}}
+  @keyframes float2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-45px,-35px) scale(1.1)}}
+
+  .shell{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 26px;
+  }
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand img{height:26px;width:auto;display:block}
+  .skip{
+    border:none;background:transparent;color:var(--muted);
+    font:600 14px 'Manrope',sans-serif;cursor:pointer;padding:8px 12px;border-radius:999px;
+    transition:.2s;
+  }
+  .skip:hover{background:var(--blue-soft);color:var(--blue)}
+
+  main{
+    flex:1;display:flex;align-items:center;justify-content:center;
+    padding:0 24px;
+  }
+  .stage{
+    width:100%;max-width:960px;
+    display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px;align-items:center;
+  }
+
+  /* Robot column */
+  .robot-wrap{position:relative;display:flex;align-items:center;justify-content:center;order:2}
+  .robot-halo{
+    position:absolute;width:290px;height:290px;border-radius:50%;
+    background:radial-gradient(circle at 50% 45%, rgba(11,99,214,.20), rgba(16,185,129,.16) 55%, transparent 72%);
+    animation:pulseHalo 3.4s ease-in-out infinite;
+  }
+  @keyframes pulseHalo{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.12);opacity:1}}
+  .ring{
+    position:absolute;border-radius:50%;border:1.5px dashed rgba(11,99,214,.35);
+    width:320px;height:320px;animation:spin 26s linear infinite;
+  }
+  .ring.two{width:262px;height:262px;border-color:rgba(16,185,129,.4);animation-duration:18s;animation-direction:reverse}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .robot{
+    position:relative;width:230px;height:auto;border-radius:24px;
+    animation:bob 4.2s ease-in-out infinite;
+    filter:drop-shadow(0 22px 34px rgba(6,42,99,.22));
+  }
+  @keyframes bob{0%,100%{transform:translateY(-8px)}50%{transform:translateY(8px)}}
+
+  /* Text column */
+  .copy{order:1;min-height:230px;display:flex;flex-direction:column;justify-content:center}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+    background:var(--white);border:1px solid rgba(11,99,214,.18);
+    color:var(--blue);font:700 12px 'Manrope',sans-serif;letter-spacing:.10em;text-transform:uppercase;
+    padding:7px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(6,42,99,.07);
+  }
+  .pill i{width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 1.6s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+  h1{
+    margin-top:18px;
+    font-size:clamp(28px,4.4vw,50px);line-height:1.1;font-weight:800;letter-spacing:-.02em;
+    background:linear-gradient(100deg,var(--blue-deep),var(--blue) 45%,var(--green-deep));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{margin-top:16px;color:var(--muted);font-size:16px;max-width:34ch;line-height:1.6}
+
+  /* word-by-word reveal */
+  .w{display:inline-block;opacity:0;transform:translateY(22px) rotate(2deg);filter:blur(6px)}
+  .in .w{animation:wordIn .62s cubic-bezier(.2,.7,.2,1) forwards}
+  @keyframes wordIn{to{opacity:1;transform:none;filter:blur(0)}}
+  .out{animation:screenOut .34s ease forwards}
+  @keyframes screenOut{to{opacity:0;transform:translateY(-16px)}}
+  .fadeUp{opacity:0;animation:fu .6s ease .45s forwards}
+  @keyframes fu{to{opacity:1;transform:none}}
+
+  /* CTA */
+  .cta{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+  .btn{
+    border:none;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font:700 15px 'Manrope',sans-serif;padding:14px 26px;border-radius:14px;transition:transform .18s,box-shadow .18s,background .2s;
+  }
+  .btn-primary{background:linear-gradient(100deg,var(--blue),var(--green));color:var(--white);box-shadow:0 14px 26px rgba(11,99,214,.28)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 18px 32px rgba(11,99,214,.34)}
+  .btn-ghost{background:var(--white);color:var(--blue-deep);border:1.5px solid rgba(11,99,214,.25)}
+  .btn-ghost:hover{transform:translateY(-2px);background:var(--blue-soft)}
+
+  /* footer controls */
+  footer{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:20px 26px 30px;
+  }
+  .dots{display:flex;gap:9px}
+  .dot{
+    width:9px;height:9px;border-radius:999px;border:none;cursor:pointer;padding:0;
+    background:rgba(11,99,214,.22);transition:.28s;
+  }
+  .dot.active{width:30px;background:linear-gradient(90deg,var(--blue),var(--green))}
+  .dot.done{background:var(--green)}
+  .next{
+    display:inline-flex;align-items:center;gap:9px;border:none;cursor:pointer;
+    background:var(--blue-deep);color:var(--white);font:700 14px 'Manrope',sans-serif;
+    padding:13px 22px;border-radius:999px;box-shadow:0 12px 24px rgba(6,42,99,.22);transition:transform .18s,background .2s;
+  }
+  .next:hover{transform:translateY(-2px);background:var(--blue)}
+  .next svg{width:16px;height:16px}
+  .bar{position:fixed;top:0;left:0;height:3px;z-index:5;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .5s ease;width:0}
+
+  @media (max-width:860px){
+    .stage{grid-template-columns:1fr;gap:18px;text-align:center;max-width:520px}
+    .robot-wrap{order:1}
+    .copy{order:2;align-items:center;min-height:auto}
+    .pill{align-self:center}
+    .sub{max-width:38ch;margin-inline:auto}
+    .cta{justify-content:center}
+    .robot{width:170px}
+    .robot-halo{width:220px;height:220px}
+    .ring{width:240px;height:240px}.ring.two{width:196px;height:196px}
+    h1{font-size:clamp(24px,7vw,34px)}
+  }
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+<div class="shell">
+  <header>
+    <div class="brand"><img src="/logo-m.png" alt="Munafah"></div>
+    <button class="skip" id="skipBtn" type="button">Skip intro</button>
+  </header>
+
+  <main>
+    <div class="stage">
+      <div class="copy" id="copy">
+        <span class="pill" id="pill"><i></i><span id="pillText">Munafah AI</span></span>
+        <h1 id="headline"></h1>
+        <p class="sub" id="sub"></p>
+        <div class="cta" id="cta" style="display:none">
+          <a class="btn btn-primary" href="/signup.html">Create account</a>
+          <a class="btn btn-ghost" href="/signup.html#login">Log in</a>
+        </div>
+      </div>
+
+      <div class="robot-wrap">
+        <div class="ring"></div>
+        <div class="ring two"></div>
+        <div class="robot-halo"></div>
+        <img class="robot" src="/robot.gif" alt="Munafah AI manager robot assistant">
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="dots" id="dots"></div>
+    <button class="next" id="nextBtn" type="button">
+      <span id="nextLabel">Next</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </footer>
+</div>
+
+<script>
+  var screens = [
+    { tag:"Meet your manager", text:"Hello, I am your AI Manager", sub:"" },
+    { tag:"Always working", text:"I work smartly in the background to find the right buyers for your business.", sub:"" },
+    { tag:"Your plan", text:"I will create a plan to sell your products", sub:"" },
+    { tag:"Real matches", text:"I will identify buyers that truly match", sub:"" },
+    { tag:"Your time back", text:"You don't have to waste your time anymore.", sub:"I will bring the right buyers to you." },
+    { tag:"Let's begin", text:"Whenever you are ready, I am ready.", sub:"Create your account and your AI Manager starts working today." }
+  ];
+
+  var i = 0;
+  var copy = document.getElementById('copy');
+  var headline = document.getElementById('headline');
+  var sub = document.getElementById('sub');
+  var pillText = document.getElementById('pillText');
+  var cta = document.getElementById('cta');
+  var dotsEl = document.getElementById('dots');
+  var nextBtn = document.getElementById('nextBtn');
+  var nextLabel = document.getElementById('nextLabel');
+  var bar = document.getElementById('bar');
+
+  screens.forEach(function(s, idx){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'dot';
+    b.setAttribute('aria-label', 'Screen ' + (idx+1));
+    b.onclick = function(){ go(idx); };
+    dotsEl.appendChild(b);
+  });
+  var dots = Array.prototype.slice.call(dotsEl.children);
+
+  function words(el, str){
+    el.innerHTML = '';
+    str.split(' ').forEach(function(w, k){
+      var s = document.createElement('span');
+      s.className = 'w'; s.textContent = w;
+      s.style.animationDelay = (0.06 * k) + 's';
+      el.appendChild(s);
+      el.appendChild(document.createTextNode(' '));
+    });
+  }
+
+  function render(){
+    var s = screens[i];
+    copy.classList.remove('in');
+    pillText.textContent = s.tag;
+    words(headline, s.text);
+    sub.textContent = s.sub || '';
+    sub.className = s.sub ? 'sub fadeUp' : 'sub';
+    var last = i === screens.length - 1;
+    cta.style.display = last ? 'flex' : 'none';
+    cta.className = last ? 'cta fadeUp' : 'cta';
+    nextBtn.style.display = last ? 'none' : 'inline-flex';
+    nextLabel.textContent = i === screens.length - 2 ? 'Almost there' : 'Next';
+    void copy.offsetWidth;
+    copy.classList.add('in');
+    dots.forEach(function(d, k){
+      d.className = 'dot' + (k === i ? ' active' : (k < i ? ' done' : ''));
+    });
+    bar.style.width = ((i + 1) / screens.length * 100) + '%';
+  }
+
+  function go(n){
+    if (n === i || n < 0 || n >= screens.length) return;
+    copy.classList.add('out');
+    setTimeout(function(){
+      copy.classList.remove('out');
+      i = n; render();
+    }, 300);
+  }
+
+  nextBtn.onclick = function(){ go(i + 1); };
+  document.getElementById('skipBtn').onclick = function(){ go(screens.length - 1); };
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight') go(i + 1);
+    if (e.key === 'ArrowLeft') go(i - 1);
+  });
+
+  render();
+</script>
+</body>
+</html>
