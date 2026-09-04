@@ -2567,10 +2567,18 @@
 
   const countryIsoMap = {};
 
-  function getFlagEmoji(iso) {
-    if (!iso) return '';
-    return String.fromCodePoint(...[...iso].map(c => 0x1F1E6 + c.charCodeAt(0) - 65));
+  // Flag images (emoji flags render as letter pairs like "PK" on Windows)
+  function makeFlagImg(iso, cls) {
+    if (!iso) return null;
+    const img = document.createElement('img');
+    img.className = cls;
+    img.loading = 'lazy';
+    img.alt = '';
+    img.src = 'https://flagcdn.com/w40/' + iso.toLowerCase() + '.png';
+    img.srcset = 'https://flagcdn.com/w80/' + iso.toLowerCase() + '.png 2x';
+    return img;
   }
+
 
   function getCountryIso(name) {
     return countryIsoMap[name] || '';
