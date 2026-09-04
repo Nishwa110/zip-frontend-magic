@@ -2595,15 +2595,18 @@
     }
     list.forEach((c, i) => {
       const iso = getCountryIso(c);
-      const flag = getFlagEmoji(iso);
       const opt = document.createElement('div');
       opt.className = 'country-option' + (i === highlightedIndex ? ' highlighted' : '');
-      const flagSpan = document.createElement('span');
-      flagSpan.className = 'flag';
-      flagSpan.textContent = flag;
+      const flagImg = makeFlagImg(iso, 'flag');
+      if (flagImg) {
+        opt.appendChild(flagImg);
+      } else {
+        const ph = document.createElement('span');
+        ph.className = 'flag flag-placeholder';
+        opt.appendChild(ph);
+      }
       const nameSpan = document.createElement('span');
       nameSpan.textContent = c;
-      opt.appendChild(flagSpan);
       opt.appendChild(nameSpan);
       opt.addEventListener('mousedown', function(e) {
         e.preventDefault();
@@ -2620,11 +2623,13 @@
     document.getElementById('err-country').classList.remove('show');
     highlightedIndex = -1;
     const iso = getCountryIso(name);
-    const flag = getFlagEmoji(iso);
     const flagEl = document.getElementById('countryInputFlag');
-    flagEl.textContent = flag;
-    flagEl.style.display = flag ? 'inline' : 'none';
-    countryInput.classList.toggle('has-flag', !!flag);
+    flagEl.innerHTML = '';
+    const flagImg = makeFlagImg(iso, 'flag');
+    if (flagImg) flagEl.appendChild(flagImg);
+    flagEl.style.display = flagImg ? 'inline-flex' : 'none';
+    countryInput.classList.toggle('has-flag', !!flagImg);
+
     syncPhoneCodeToCountry(name);
     refreshNextButton(3);
   }
