@@ -1991,12 +1991,88 @@
     4: { id: 'companyWebsite', name: 'companyWebsite' }
   };
 
+  // --- Clickable progress tracker ---
+  // Each step gets a symbol; users can jump back to any step they've reached.
+  const STEP_META = {
+    1: { label: 'Your name', icon: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' },
+    2: { label: 'Business name', icon: '<path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>' },
+    3: { label: 'Location', icon: '<path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>' },
+    4: { label: 'Website', icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18z"/>' },
+    5: { label: 'Profiles', icon: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>' },
+    6: { label: 'Account security', icon: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>' },
+    7: { label: 'Verification', icon: '<path d="M4 4h16v16H4z"/><path d="M8 12l3 3 5-6"/>' },
+    8: { label: 'Your plan', icon: '<path d="M12 2l3 6.5 7 .9-5 4.9 1.2 7-6.2-3.4L5.8 21 7 14.3 2 9.4l7-.9z"/>' }
+  };
+
+  let maxReachedStep = 1;
+
+  function renderStepTracker() {
+    const tracker = document.getElementById('stepTracker');
+    if (!tracker) return;
+    tracker.innerHTML = '';
+    for (let i = 1; i <= totalSteps; i++) {
+      const meta = STEP_META[i] || { label: 'Step ' + i, icon: '<circle cx="12" cy="12" r="6"/>' };
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'step-dot';
+      btn.dataset.step = String(i);
+      btn.setAttribute('aria-label', 'Step ' + i + ': ' + meta.label);
+      btn.title = 'Step ' + i + ' — ' + meta.label;
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + meta.icon + '</svg>';
+      btn.addEventListener('click', () => goToStep(i));
+      tracker.appendChild(btn);
+      if (i < totalSteps) {
+        const line = document.createElement('span');
+        line.className = 'step-connector';
+        line.dataset.after = String(i);
+        tracker.appendChild(line);
+      }
+    }
+  }
+
+  function updateStepTracker() {
+    document.querySelectorAll('#stepTracker .step-dot').forEach(btn => {
+      const step = Number(btn.dataset.step);
+      btn.classList.toggle('current', step === currentStep);
+      btn.classList.toggle('done', step < currentStep);
+      const reachable = step <= maxReachedStep;
+      btn.disabled = !reachable;
+      btn.setAttribute('aria-current', step === currentStep ? 'step' : 'false');
+    });
+    document.querySelectorAll('#stepTracker .step-connector').forEach(line => {
+      line.classList.toggle('done', Number(line.dataset.after) < currentStep);
+    });
+  }
+
+  // Jumping is only allowed to steps already unlocked; forward jumps re-use the
+  // normal validation path so no step can be skipped without valid input.
+  function goToStep(step) {
+    if (step === currentStep) return;
+    if (step > maxReachedStep) return;
+    if (step > currentStep) {
+      for (let s = currentStep; s < step; s++) {
+        if (typeof validateField === 'function' && !validateField(s)) {
+          currentStep = s;
+          transitionToPanel(currentStep, 'back');
+          updateStepIndicator();
+          return;
+        }
+      }
+    }
+    const direction = step > currentStep ? 'forward' : 'back';
+    currentStep = step;
+    transitionToPanel(currentStep, direction);
+    updateStepIndicator();
+  }
+
   function updateStepIndicator() {
     const percent = Math.round((currentStep / totalSteps) * 100);
     document.getElementById('stepsLabel').textContent = 'Step ' + currentStep + ' of ' + totalSteps;
     document.getElementById('stepsPercent').textContent = percent + '%';
     document.getElementById('progressFill').style.width = percent + '%';
-    document.getElementById('backBtnHeader').disabled = (currentStep === 1);
+    if (currentStep > maxReachedStep) maxReachedStep = currentStep;
+    updateStepTracker();
+
 
     // Swap header copy on the plan step
     const headerTitle = document.getElementById('headerTitle');
